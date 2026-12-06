@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/registre.dart';
 import '../services/auth_service.dart';
 import '../services/registre_service.dart';
 import '../styles/app_styles.dart';
 import '../widgets/camp_targeta.dart';
+import '../widgets/contingut_centrat.dart';
+import '../l10n/l10n.dart';
 
 // A06 · Nou registre
 class NouRegistreScreen extends StatefulWidget {
@@ -49,7 +52,7 @@ class _NouRegistreScreenState extends State<NouRegistreScreen> {
   }
 
   String _data(DateTime? d) => d == null
-      ? 'Toca per triar'
+      ? context.l.tocaPerTriar
       : '${d.day.toString().padLeft(2, '0')}/'
             '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
@@ -62,7 +65,7 @@ class _NouRegistreScreenState extends State<NouRegistreScreen> {
       initialDate: _dataAplicada,
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
-      helpText: "Data d'aplicació",
+      helpText: context.l.campDataAplicacio,
     );
     if (!mounted) return;
     if (data != null) setState(() => _dataAplicada = data);
@@ -74,7 +77,7 @@ class _NouRegistreScreenState extends State<NouRegistreScreen> {
       initialDate: _properaDosi ?? _dataAplicada.add(const Duration(days: 365)),
       firstDate: _dataAplicada,
       lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-      helpText: 'Propera dosi',
+      helpText: context.l.properaDosi,
     );
     if (!mounted) return;
     if (data != null) setState(() => _properaDosi = data);
@@ -84,7 +87,8 @@ class _NouRegistreScreenState extends State<NouRegistreScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _desant = true);
 
-    final uid = AuthService().usuariActual!.uid;
+    final uid = context.read<AuthService>().usuariActual!.uid;
+    final registres = context.read<RegistreService>();
     final original = widget.registre;
     final registre = Registre(
       id: original?.id ?? '', // nou: l'id el posa Firestore
@@ -100,181 +104,178 @@ class _NouRegistreScreenState extends State<NouRegistreScreen> {
 
     try {
       if (original == null) {
-        await RegistreService().crearRegistre(uid, registre);
+        await registres.crearRegistre(uid, registre);
       } else {
-        await RegistreService().actualitzarRegistre(uid, registre);
+        await registres.actualitzarRegistre(uid, registre);
       }
       if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       setState(() => _desant = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No s'ha pogut desar el registre")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l.errorDesarRegistre)));
     }
   }
 
   Future<void> _esborrar() async {
+    // Els serveis es llegeixen abans de cap await
+    final uid = context.read<AuthService>().usuariActual!.uid;
+    final registres = context.read<RegistreService>();
+    final l = context.l;
     final confirmat = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Esborrar registre?'),
-        content: Text(
-          'Segur que vols esborrar «${widget.registre!.nom}»? '
-          'No es pot desfer.',
-        ),
+        title: Text(l.esborrarRegistreTitol),
+        content: Text(l.esborrarRegistrePregunta(widget.registre!.nom)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel·lar'),
+            child: Text(l.cancellar),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppStyles.error),
-            child: const Text('Esborrar'),
+            child: Text(l.esborrar),
           ),
         ],
       ),
     );
     if (confirmat != true) return;
 
-    final uid = AuthService().usuariActual!.uid;
     try {
-      await RegistreService().esborrarRegistre(uid, widget.registre!);
+      await registres.esborrarRegistre(uid, widget.registre!);
       if (!mounted) return;
       Navigator.pop(context); // torna a l'historial
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No s'ha pogut esborrar el registre")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.errorEsborrarRegistre)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.registre == null ? 'Nou registre' : 'Editar registre',
-        ),
+        title: Text(widget.registre == null ? l.nouRegistre : l.editarRegistre),
         actions: [
           if (widget.registre != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Esborrar registre',
+              tooltip: l.esborrarRegistre,
               onPressed: _esborrar,
             ),
         ],
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppStyles.spaceM),
-            children: [
-              CampTargeta(
-                icona: Icons.category_outlined,
-                titol: 'Tipus',
-                nota: 'Obligatori',
-                child: SegmentedButton<TipusRegistre>(
-                  segments: const [
-                    ButtonSegment(
-                      value: TipusRegistre.vacuna,
-                      label: Text('Vacuna'),
-                    ),
-                    ButtonSegment(
-                      value: TipusRegistre.desparasitacioInterna,
-                      label: Text('Desp. interna'),
-                    ),
-                    ButtonSegment(
-                      value: TipusRegistre.desparasitacioExterna,
-                      label: Text('Desp. externa'),
-                    ),
-                  ],
-                  selected: {_tipus},
-                  onSelectionChanged: (seleccio) =>
-                      setState(() => _tipus = seleccio.first),
-                ),
-              ),
-              CampTargeta(
-                icona: Icons.vaccines_outlined,
-                titol: 'Nom del producte o tractament',
-                nota: 'Obligatori',
-                child: TextFormField(
-                  controller: _nomController,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'ex: Polivalent, NexGard, Milbemax…',
-                  ),
-                  validator: (valor) => (valor == null || valor.trim().isEmpty)
-                      ? 'Escriu el nom de la vacuna o el producte'
-                      : null,
-                ),
-              ),
-              CampTargeta(
-                icona: Icons.calendar_today_outlined,
-                titol: "Data d'aplicació",
-                nota: 'Obligatori',
-                child: InkWell(
-                  onTap: _triarDataAplicada,
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.calendar_today),
-                    ),
-                    child: Text(_data(_dataAplicada)),
+      body: ContingutCentrat(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(AppStyles.spaceM),
+              children: [
+                CampTargeta(
+                  icona: Icons.category_outlined,
+                  titol: l.campTipus,
+                  nota: l.obligatori,
+                  child: SegmentedButton<TipusRegistre>(
+                    segments: [
+                      ButtonSegment(
+                        value: TipusRegistre.vacuna,
+                        label: Text(l.tipusVacuna),
+                      ),
+                      ButtonSegment(
+                        value: TipusRegistre.desparasitacioInterna,
+                        label: Text(l.tipusDespInternaCurt),
+                      ),
+                      ButtonSegment(
+                        value: TipusRegistre.desparasitacioExterna,
+                        label: Text(l.tipusDespExternaCurt),
+                      ),
+                    ],
+                    showSelectedIcon: false,
+                    selected: {_tipus},
+                    onSelectionChanged: (seleccio) =>
+                        setState(() => _tipus = seleccio.first),
                   ),
                 ),
-              ),
-              CampTargeta(
-                icona: Icons.event_repeat,
-                titol: 'Propera dosi prevista',
-                nota: 'Recomanat',
-                child: InkWell(
-                  onTap: _triarProperaDosi,
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.event),
-                    ),
-                    child: Text(
-                      _properaDosi == null ? 'DD/MM/AAAA' : _data(_properaDosi),
+                CampTargeta(
+                  icona: Icons.vaccines_outlined,
+                  titol: l.campNomProducte,
+                  nota: l.obligatori,
+                  child: TextFormField(
+                    controller: _nomController,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(hintText: l.pistaNomProducte),
+                    validator: (valor) =>
+                        (valor == null || valor.trim().isEmpty)
+                        ? l.errorNomProducte
+                        : null,
+                  ),
+                ),
+                CampTargeta(
+                  icona: Icons.calendar_today_outlined,
+                  titol: l.campDataAplicacio,
+                  nota: l.obligatori,
+                  child: InkWell(
+                    onTap: _triarDataAplicada,
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        suffixIcon: Icon(Icons.calendar_today),
+                      ),
+                      child: Text(_data(_dataAplicada)),
                     ),
                   ),
                 ),
-              ),
-              CampTargeta(
-                icona: Icons.local_hospital_outlined,
-                titol: 'Veterinari o centre',
-                nota: 'Opcional',
-                child: TextFormField(
-                  controller: _clinicaController,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    hintText: 'ex: Clínica veterinària de Flix',
+                CampTargeta(
+                  icona: Icons.event_repeat,
+                  titol: l.campProperaDosi,
+                  nota: l.recomanat,
+                  child: InkWell(
+                    onTap: _triarProperaDosi,
+                    child: InputDecorator(
+                      decoration: const InputDecoration(
+                        suffixIcon: Icon(Icons.event),
+                      ),
+                      child: Text(
+                        _properaDosi == null
+                            ? l.formatData
+                            : _data(_properaDosi),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              CampTargeta(
-                icona: Icons.notes,
-                titol: 'Notes i observacions',
-                nota: 'Opcional',
-                child: TextFormField(
-                  controller: _notesController,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    hintText: 'ex: Reaccions lleus, lot de la vacuna…',
+                CampTargeta(
+                  icona: Icons.local_hospital_outlined,
+                  titol: l.campClinica,
+                  nota: l.opcional,
+                  child: TextFormField(
+                    controller: _clinicaController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(hintText: l.pistaClinica),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppStyles.spaceS),
-              FilledButton.icon(
-                onPressed: _desant ? null : _desar,
-                icon: const Icon(Icons.check),
-                label: Text(_desant ? 'Desant…' : 'Desar'),
-              ),
-            ],
+                CampTargeta(
+                  icona: Icons.notes,
+                  titol: l.campNotes,
+                  nota: l.opcional,
+                  child: TextFormField(
+                    controller: _notesController,
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLines: 3,
+                    decoration: InputDecoration(hintText: l.pistaNotes),
+                  ),
+                ),
+                const SizedBox(height: AppStyles.spaceS),
+                FilledButton.icon(
+                  onPressed: _desant ? null : _desar,
+                  icon: const Icon(Icons.check),
+                  label: Text(_desant ? l.desant : l.desar),
+                ),
+              ],
+            ),
           ),
         ),
       ),

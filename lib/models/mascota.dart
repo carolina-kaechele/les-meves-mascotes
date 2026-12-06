@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../l10n/app_localizations.dart';
+
 enum Especie { gos, gat, altres }
 
 enum Sexe { mascle, femella }
@@ -76,31 +78,29 @@ class Mascota {
 }
 
 // Text segons el sexe: «Esterilitzat», «Esterilitzada» o «Esterilitzat/da»
-String textEsterilitzat(Sexe? sexe) => switch (sexe) {
-  Sexe.mascle => 'Esterilitzat',
-  Sexe.femella => 'Esterilitzada',
-  null => 'Esterilitzat/da',
+String textEsterilitzat(AppLocalizations l, Sexe? sexe) => switch (sexe) {
+  Sexe.mascle => l.esterilitzatMascle,
+  Sexe.femella => l.esterilitzatFemella,
+  null => l.esterilitzatSenseSexe,
 };
 
-// Text de l'espècie en català
-String textEspecie(Especie especie) => switch (especie) {
-  Especie.gos => 'Gos',
-  Especie.gat => 'Gat',
-  Especie.altres => 'Altres',
+// Text de l'espècie en l'idioma de l'app
+String textEspecie(AppLocalizations l, Especie especie) => switch (especie) {
+  Especie.gos => l.especieGos,
+  Especie.gat => l.especieGat,
+  Especie.altres => l.especieAltres,
 };
 
-// Edat en anys i mesos, p. ex. «2 anys i 3 mesos»
-String textEdat(DateTime naixement) {
+// Edat en anys i mesos, p. ex. «2 anys i 3 mesos» (plurals a l'ARB)
+String textEdat(AppLocalizations l, DateTime naixement) {
   final avui = DateTime.now();
   var mesos = (avui.year - naixement.year) * 12 + avui.month - naixement.month;
   if (avui.day < naixement.day) mesos--; // encara no ha fet el mes
   final anys = mesos ~/ 12;
   final resta = mesos % 12;
 
-  if (anys == 0 && resta == 0) return "Menys d'un mes";
-  final textAnys = anys == 0 ? '' : '$anys ${anys == 1 ? 'any' : 'anys'}';
-  final textMesos = resta == 0 ? '' : '$resta ${resta == 1 ? 'mes' : 'mesos'}';
-  if (textAnys.isEmpty) return textMesos;
-  if (textMesos.isEmpty) return textAnys;
-  return '$textAnys i $textMesos';
+  if (anys == 0 && resta == 0) return l.edatMenysDunMes;
+  if (anys == 0) return l.edatMesos(resta);
+  if (resta == 0) return l.edatAnys(anys);
+  return l.edatAnysIMesos(l.edatAnys(anys), l.edatMesos(resta));
 }

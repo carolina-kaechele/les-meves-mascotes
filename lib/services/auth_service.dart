@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../l10n/app_localizations.dart';
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -37,24 +39,25 @@ class AuthService {
       _auth.sendPasswordResetEmail(email: correu);
 
   // Tradueix els codis d'error de Firebase a missatges en català
-  static String missatgeError(FirebaseAuthException e) {
+  // Missatge d'error traduït (català o castellà)
+  static String missatgeError(AppLocalizations l, FirebaseAuthException e) {
     switch (e.code) {
       case 'invalid-email':
-        return 'El correu no és vàlid.';
+        return l.authCorreuNoValid;
       case 'invalid-credential':
       case 'wrong-password':
       case 'user-not-found':
-        return 'El correu o la contrasenya no són correctes.';
+        return l.authCredencials;
       case 'email-already-in-use':
-        return 'Ja hi ha un compte amb aquest correu.';
+        return l.authCorreuEnUs;
       case 'weak-password':
-        return 'La contrasenya ha de tenir almenys 6 caràcters.';
+        return l.authContrasenyaFeble;
       case 'too-many-requests':
-        return 'Massa intents. Torna-ho a provar d\'aquí a una estona.';
+        return l.authMassaIntents;
       case 'network-request-failed':
-        return 'No hi ha connexió a internet.';
+        return l.authSenseConnexio;
       default:
-        return 'Hi ha hagut un error. Torna-ho a provar.';
+        return l.authErrorGeneric;
     }
   }
 }

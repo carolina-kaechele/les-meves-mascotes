@@ -1,11 +1,11 @@
 {
-    "name": "les_meves_mascotes",
-    "short_name": "les_meves_mascotes",
+    "name": "Les meves mascotes",
+    "short_name": "Mascotes",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF8F5",
+    "theme_color": "#5B3FD6",
+    "description": "La cartilla sanitària de les teves mascotes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

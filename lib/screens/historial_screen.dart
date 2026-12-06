@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/registre.dart';
 import '../services/auth_service.dart';
 import '../services/registre_service.dart';
 import '../styles/app_styles.dart';
+import '../widgets/etiqueta.dart';
+import '../widgets/contingut_centrat.dart';
 import 'nou_registre_screen.dart';
+import '../l10n/l10n.dart';
 
 // A05 · Historial de la mascota
 class HistorialScreen extends StatefulWidget {
@@ -27,8 +31,11 @@ class _HistorialScreenState extends State<HistorialScreen> {
   @override
   void initState() {
     super.initState();
-    final uid = AuthService().usuariActual!.uid;
-    _registres = RegistreService().llegirRegistres(uid, widget.mascotaId);
+    final uid = context.read<AuthService>().usuariActual!.uid;
+    _registres = context.read<RegistreService>().llegirRegistres(
+      uid,
+      widget.mascotaId,
+    );
   }
 
   String _data(DateTime d) =>
@@ -36,30 +43,20 @@ class _HistorialScreenState extends State<HistorialScreen> {
       '${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   String _textTipus(TipusRegistre t) => switch (t) {
-    TipusRegistre.vacuna => 'Vacuna',
-    TipusRegistre.desparasitacioInterna => 'Desparasitació interna',
-    TipusRegistre.desparasitacioExterna => 'Desparasitació externa',
+    TipusRegistre.vacuna => context.l.tipusVacuna,
+    TipusRegistre.desparasitacioInterna => context.l.tipusDespInterna,
+    TipusRegistre.desparasitacioExterna => context.l.tipusDespExterna,
   };
 
   // Etiqueta de color segons l'estat (null si no hi ha propera dosi)
   Widget? _etiquetaEstat(EstatRegistre? estat) {
     if (estat == null) return null;
-    final (text, color) = switch (estat) {
-      EstatRegistre.alDia => ('Al dia', AppStyles.ok),
-      EstatRegistre.tocaAviat => ('Toca aviat', AppStyles.avis),
-      EstatRegistre.vencut => ('Vençut', AppStyles.error),
+    final text = switch (estat) {
+      EstatRegistre.alDia => context.l.estatAlDia,
+      EstatRegistre.tocaAviat => context.l.estatTocaAviat,
+      EstatRegistre.vencut => context.l.estatVencut,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppStyles.radius),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontWeight: FontWeight.bold),
-      ),
-    );
+    return Etiqueta(text: text, color: colorEstat(estat));
   }
 
   Widget _llista(List<Registre> registres, String textBuit) {
@@ -73,7 +70,7 @@ class _HistorialScreenState extends State<HistorialScreen> {
         final r = registres[index];
         final propera = r.properaDosi == null
             ? ''
-            : '\nPropera dosi: ${_data(r.properaDosi!)}';
+            : '\n${context.l.properaDosiData(_data(r.properaDosi!))}';
         return Card(
           child: ListTile(
             leading: Icon(
@@ -107,15 +104,16 @@ class _HistorialScreenState extends State<HistorialScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Historial · ${widget.nomMascota}'),
-          bottom: const TabBar(
+          title: Text(l.historialDe(widget.nomMascota)),
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Vacunes'),
-              Tab(text: 'Desparasitacions'),
+              Tab(text: l.vacunes),
+              Tab(text: l.desparasitacions),
             ],
           ),
         ),
@@ -132,33 +130,33 @@ class _HistorialScreenState extends State<HistorialScreen> {
           backgroundColor: AppStyles.primary,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add),
-          label: const Text('Afegir registre'),
+          label: Text(l.afegirRegistre),
         ),
-        body: StreamBuilder<List<Registre>>(
-          stream: _registres,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(
-                child: Text("No s'ha pogut carregar l'historial"),
+        body: ContingutCentrat(
+          child: StreamBuilder<List<Registre>>(
+            stream: _registres,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(child: Text(l.errorCarregarHistorial));
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final tots = snapshot.data!;
+              final vacunes = tots
+                  .where((r) => r.tipus == TipusRegistre.vacuna)
+                  .toList();
+              final desparasitacions = tots
+                  .where((r) => r.tipus != TipusRegistre.vacuna)
+                  .toList();
+              return TabBarView(
+                children: [
+                  _llista(vacunes, l.senseVacunes),
+                  _llista(desparasitacions, l.senseDesparasitacions),
+                ],
               );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final tots = snapshot.data!;
-            final vacunes = tots
-                .where((r) => r.tipus == TipusRegistre.vacuna)
-                .toList();
-            final desparasitacions = tots
-                .where((r) => r.tipus != TipusRegistre.vacuna)
-                .toList();
-            return TabBarView(
-              children: [
-                _llista(vacunes, 'Encara no hi ha vacunes'),
-                _llista(desparasitacions, 'Encara no hi ha desparasitacions'),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );

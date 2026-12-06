@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../models/mascota.dart';
 import '../styles/app_styles.dart';
 import 'estat_mascota.dart';
+import 'etiqueta.dart';
 import 'foto_mascota.dart';
+import '../l10n/l10n.dart';
 
 // Targeta d'una mascota per a la llista de la A02 (disseny de Stitch)
 class MascotaCard extends StatelessWidget {
@@ -13,11 +15,11 @@ class MascotaCard extends StatelessWidget {
   final VoidCallback onTap;
 
   // «Raça · Espècie · edat», només amb les dades que hi hagi
-  String get _detall {
+  String _detall(AppLocalizations l) {
     final parts = <String>[
       if (mascota.raca != null) mascota.raca!,
-      textEspecie(mascota.especie),
-      if (mascota.dataNaixement != null) textEdat(mascota.dataNaixement!),
+      textEspecie(l, mascota.especie),
+      if (mascota.dataNaixement != null) textEdat(l, mascota.dataNaixement!),
     ];
     return parts.join(' · ');
   }
@@ -60,12 +62,16 @@ class MascotaCard extends StatelessWidget {
                               ),
                             ),
                             if (mascota.esterilitzat)
-                              _Etiqueta(text: textEsterilitzat(mascota.sexe)),
+                              Etiqueta(
+                                text: textEsterilitzat(context.l, mascota.sexe),
+                                color: AppStyles.ink,
+                                fons: AppStyles.pink.withValues(alpha: 0.3),
+                              ),
                           ],
                         ),
                         const SizedBox(height: AppStyles.spaceXS),
                         Text(
-                          _detall,
+                          _detall(context.l),
                           style: const TextStyle(color: AppStyles.ink),
                         ),
                         const SizedBox(height: AppStyles.spaceS),
@@ -94,27 +100,3 @@ class MascotaCard extends StatelessWidget {
 }
 
 // Etiqueta rosa petita, com «Esterilitzada» al disseny
-class _Etiqueta extends StatelessWidget {
-  const _Etiqueta({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppStyles.pink.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: AppStyles.ink,
-        ),
-      ),
-    );
-  }
-}

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/registre.dart';
 import '../services/auth_service.dart';
 import '../services/registre_service.dart';
-import '../styles/app_styles.dart';
+import 'etiqueta.dart';
+import '../l10n/l10n.dart';
 
 // Etiqueta «Tot al dia / Toca aviat / Vençut» d'una mascota (A02)
 class EstatMascota extends StatefulWidget {
@@ -21,8 +23,11 @@ class _EstatMascotaState extends State<EstatMascota> {
   @override
   void initState() {
     super.initState();
-    final uid = AuthService().usuariActual!.uid;
-    _registres = RegistreService().llegirRegistres(uid, widget.mascotaId);
+    final uid = context.read<AuthService>().usuariActual!.uid;
+    _registres = context.read<RegistreService>().llegirRegistres(
+      uid,
+      widget.mascotaId,
+    );
   }
 
   @override
@@ -44,34 +49,13 @@ class _EstatMascotaState extends State<EstatMascota> {
             '${primer.properaDosi!.day.toString().padLeft(2, '0')}/'
             '${primer.properaDosi!.month.toString().padLeft(2, '0')}';
 
-        final (text, color) = switch (estat) {
-          EstatRegistre.alDia => ('Tot al dia', AppStyles.ok),
-          EstatRegistre.tocaAviat => (
-            'Toca aviat: ${primer.nom} ($dia)$mes',
-            AppStyles.avis,
-          ),
-          EstatRegistre.vencut => (
-            'Vençut: ${primer.nom}$mes',
-            AppStyles.error,
-          ),
+        final text = switch (estat) {
+          EstatRegistre.alDia => context.l.estatTotAlDia,
+          EstatRegistre.tocaAviat =>
+            '${context.l.estatTocaAviat}: ${primer.nom} ($dia)$mes',
+          EstatRegistre.vencut => '${context.l.estatVencut}: ${primer.nom}$mes',
         };
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-        );
+        return Etiqueta(text: text, color: colorEstat(estat));
       },
     );
   }

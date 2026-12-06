@@ -1,0 +1,215 @@
+{
+  "@@locale": "ca",
+  "nomApp": "Les meves mascotes",
+  "errorDesarPerfil": "El compte s'ha creat, però no s'ha pogut desar el perfil.",
+  "recuperarEscriuCorreu": "Escriu el teu correu a dalt i torna a tocar l'enllaç.",
+  "recuperarEnviat": "Si hi ha un compte amb aquest correu, t'hem enviat un enllaç.",
+  "lema": "La cartilla de salut digital per a les teves mascotes",
+  "campNom": "Nom",
+  "pistaNom": "Com et dius?",
+  "errorNomBuit": "Escriu el teu nom",
+  "campCorreu": "Correu electrònic",
+  "pistaCorreu": "hola@exemple.cat",
+  "errorCorreuBuit": "Escriu el teu correu",
+  "errorCorreuNoValid": "El correu no és vàlid",
+  "campContrasenya": "Contrasenya",
+  "pistaContrasenya": "Escriu la contrasenya",
+  "mostrarContrasenya": "Mostrar la contrasenya",
+  "amagarContrasenya": "Amagar la contrasenya",
+  "errorContrasenyaCurta": "Mínim 6 caràcters",
+  "campRepetirContrasenya": "Repeteix la contrasenya",
+  "pistaRepetirContrasenya": "Torna a escriure-la",
+  "errorContrasenyesDiferents": "Les contrasenyes no coincideixen",
+  "crearCompte": "Crear compte",
+  "entrar": "Entrar",
+  "oblidatContrasenya": "Has oblidat la contrasenya?",
+  "protegimDades": "Protegim les dades clíniques de les teves mascotes",
+  "iniciarSessio": "Iniciar sessió",
+  "authCorreuNoValid": "El correu no és vàlid.",
+  "authCredencials": "El correu o la contrasenya no són correctes.",
+  "authCorreuEnUs": "Ja hi ha un compte amb aquest correu.",
+  "authContrasenyaFeble": "La contrasenya ha de tenir almenys 6 caràcters.",
+  "authMassaIntents": "Massa intents. Torna-ho a provar d'aquí a una estona.",
+  "authSenseConnexio": "No hi ha connexió a internet.",
+  "authErrorGeneric": "Hi ha hagut un error. Torna-ho a provar.",
+  "esterilitzatMascle": "Esterilitzat",
+  "esterilitzatFemella": "Esterilitzada",
+  "esterilitzatSenseSexe": "Esterilitzat/da",
+  "especieGos": "Gos",
+  "especieGat": "Gat",
+  "especieAltres": "Altres",
+  "edatMenysDunMes": "Menys d'un mes",
+  "edatMesos": "{n, plural, =1{1 mes} other{{n} mesos}}",
+  "@edatMesos": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "edatAnys": "{n, plural, =1{1 any} other{{n} anys}}",
+  "@edatAnys": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "edatAnysIMesos": "{anys} i {mesos}",
+  "@edatAnysIMesos": {
+    "placeholders": {
+      "anys": {
+        "type": "String"
+      },
+      "mesos": {
+        "type": "String"
+      }
+    }
+  },
+  "nascutMascle": "Nascut el {data}",
+  "@nascutMascle": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "nascutFemella": "Nascuda el {data}",
+  "@nascutFemella": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "nascutSenseSexe": "Nascut/da el {data}",
+  "@nascutSenseSexe": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "esborrarMascotaTitol": "Esborrar mascota",
+  "esborrarMascotaPregunta": "Segur que vols esborrar {nom}? No es pot desfer.",
+  "@esborrarMascotaPregunta": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "cancellar": "Cancel·lar",
+  "esborrar": "Esborrar",
+  "errorEsborrarMascota": "No s'ha pogut esborrar la mascota",
+  "errorCarregarFitxa": "No s'ha pogut carregar la fitxa",
+  "editar": "Editar",
+  "historial": "Historial",
+  "nouRegistre": "Nou registre",
+  "campSexe": "Sexe",
+  "sexeMascle": "Mascle",
+  "sexeFemella": "Femella",
+  "campPes": "Pes",
+  "campXip": "Xip",
+  "campDataEsterilitzacio": "Data d'esterilització",
+  "tipusVacuna": "Vacuna",
+  "tipusDespInterna": "Desparasitació interna",
+  "tipusDespExterna": "Desparasitació externa",
+  "estatAlDia": "Al dia",
+  "estatTocaAviat": "Toca aviat",
+  "estatVencut": "Vençut",
+  "properaDosiData": "Propera dosi: {data}",
+  "@properaDosiData": {
+    "placeholders": {
+      "data": {
+        "type": "String"
+      }
+    }
+  },
+  "historialDe": "Historial · {nom}",
+  "@historialDe": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "vacunes": "Vacunes",
+  "desparasitacions": "Desparasitacions",
+  "afegirRegistre": "Afegir registre",
+  "errorCarregarHistorial": "No s'ha pogut carregar l'historial",
+  "senseVacunes": "Encara no hi ha vacunes",
+  "senseDesparasitacions": "Encara no hi ha desparasitacions",
+  "tancarSessio": "Tancar sessió",
+  "benvingut": "BENVINGUT/DA",
+  "benvingutDeNou": "BENVINGUT/DA DE NOU",
+  "hola": "Hola!",
+  "holaNom": "Hola, {nom}",
+  "@holaNom": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "errorCarregarMascotes": "No s'han pogut carregar les mascotes",
+  "senseMascotesTitol": "Encara no tens cap mascota",
+  "senseMascotesText": "Afegeix la primera i comença a portar-ne la cartilla de salut",
+  "afegeixPrimeraMascota": "Afegeix la primera mascota",
+  "afegirMascota": "Afegir mascota",
+  "estatTotAlDia": "Tot al dia",
+  "tocaPerTriar": "Toca per triar",
+  "campDataAplicacio": "Data d'aplicació",
+  "properaDosi": "Propera dosi",
+  "errorDesarRegistre": "No s'ha pogut desar el registre",
+  "esborrarRegistreTitol": "Esborrar registre?",
+  "esborrarRegistrePregunta": "Segur que vols esborrar «{nom}»? No es pot desfer.",
+  "@esborrarRegistrePregunta": {
+    "placeholders": {
+      "nom": {
+        "type": "String"
+      }
+    }
+  },
+  "errorEsborrarRegistre": "No s'ha pogut esborrar el registre",
+  "editarRegistre": "Editar registre",
+  "esborrarRegistre": "Esborrar registre",
+  "campTipus": "Tipus",
+  "obligatori": "Obligatori",
+  "tipusDespInternaCurt": "Desp. interna",
+  "tipusDespExternaCurt": "Desp. externa",
+  "campNomProducte": "Nom del producte o tractament",
+  "pistaNomProducte": "ex: Polivalent, NexGard, Milbemax…",
+  "errorNomProducte": "Escriu el nom de la vacuna o el producte",
+  "campProperaDosi": "Propera dosi prevista",
+  "recomanat": "Recomanat",
+  "formatData": "DD/MM/AAAA",
+  "campClinica": "Veterinari o centre",
+  "opcional": "Opcional",
+  "pistaClinica": "ex: Clínica veterinària de Flix",
+  "campNotes": "Notes i observacions",
+  "pistaNotes": "ex: Reaccions lleus, lot de la vacuna…",
+  "desant": "Desant…",
+  "desar": "Desar",
+  "campDataNaixement": "Data de naixement",
+  "errorDesarMascota": "No s'ha pogut desar la mascota",
+  "novaMascota": "Nova mascota",
+  "editarMascota": "Editar mascota",
+  "afegirFoto": "Afegir foto",
+  "canviarFoto": "Canviar foto",
+  "pistaNomMascota": "ex: Lluna, Thor, Boira…",
+  "errorNomMascota": "Escriu el nom de la mascota",
+  "campEspecie": "Espècie",
+  "campRaca": "Raça",
+  "pistaRaca": "ex: Golden Retriever, Comú europeu…",
+  "campPesKg": "Pes (kg)",
+  "pistaPes": "ex: 4,5",
+  "errorPes": "Escriu un pes vàlid en kg",
+  "campNumXip": "Número de xip",
+  "pistaXip": "15 xifres",
+  "errorXip": "El xip ha de tenir 15 xifres",
+  "preguntaEsterilitzacio": "Ha estat intervingut/da quirúrgicament?",
+  "canviarIdioma": "Canviar a castellà",
+  "altreIdioma": "Castellano",
+  "altreIdiomaCurt": "ES"
+}

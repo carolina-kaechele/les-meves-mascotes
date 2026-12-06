@@ -1,0 +1,5 @@
+# Internacionalització (flutter gen-l10n): català (plantilla) i castellà
+arb-dir: lib/l10n
+template-arb-file: app_ca.arb
+output-localization-file: app_localizations.dart
+nullable-getter: false

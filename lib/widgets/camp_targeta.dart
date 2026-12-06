@@ -52,7 +52,7 @@ class CampTargeta extends StatelessWidget {
                     color: AppStyles.primary,
                   ),
                 ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
           const SizedBox(height: AppStyles.spaceS),

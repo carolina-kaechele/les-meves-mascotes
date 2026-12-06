@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../styles/app_styles.dart';
+import '../l10n/l10n.dart';
 
 // Selector «Iniciar sessió | Crear compte» de la A01 amb una pastilla violeta
 // que llisca d'un costat a l'altre (substitueix el SegmentedButton).
@@ -32,8 +33,7 @@ class SelectorMode extends StatelessWidget {
           AnimatedAlign(
             duration: _durada,
             curve: Curves.easeInOut,
-            alignment:
-                modeCrear ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: modeCrear ? Alignment.centerRight : Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: 0.5,
               heightFactor: 1,
@@ -52,13 +52,13 @@ class SelectorMode extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Segment(
-                  text: 'Iniciar sessió',
+                  text: context.l.iniciarSessio,
                   icona: Icons.lock_outline,
                   seleccionat: !modeCrear,
                   onTap: () => onChanged(false),
                 ),
                 _Segment(
-                  text: 'Crear compte',
+                  text: context.l.crearCompte,
                   icona: Icons.person_add_alt,
                   seleccionat: modeCrear,
                   onTap: () => onChanged(true),
@@ -97,9 +97,7 @@ class _Segment extends StatelessWidget {
           // El color del text i de la icona també canvia a poc a poc
           child: TweenAnimationBuilder<Color?>(
             duration: SelectorMode._durada,
-            tween: ColorTween(
-              end: seleccionat ? Colors.white : AppStyles.ink,
-            ),
+            tween: ColorTween(end: seleccionat ? Colors.white : AppStyles.ink),
             builder: (context, color, _) => Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
