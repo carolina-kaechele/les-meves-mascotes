@@ -5,6 +5,7 @@
   "recuperarEscriuCorreu": "Escriu el teu correu a dalt i torna a tocar l'enllaç.",
   "recuperarEnviat": "Si hi ha un compte amb aquest correu, t'hem enviat un enllaç.",
   "lema": "La cartilla de salut digital per a les teves mascotes",
+  "carregant": "Carregant",
   "campNom": "Nom",
   "pistaNom": "Com et dius?",
   "errorNomBuit": "Escriu el teu nom",

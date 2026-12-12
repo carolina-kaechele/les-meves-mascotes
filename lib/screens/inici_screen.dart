@@ -169,6 +169,8 @@ class _IniciScreenState extends State<IniciScreen> {
                         itemBuilder: (context, i) {
                           final mascota = mascotes[i];
                           return MascotaCard(
+                            // key: cada targeta té el seu propi State (el de la seva mascota)
+                            key: ValueKey(mascota.id),
                             mascota: mascota,
                             onTap: () {
                               Navigator.push(

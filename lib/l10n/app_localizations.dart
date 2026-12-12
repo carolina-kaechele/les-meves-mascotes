@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'La cartilla de salut digital per a les teves mascotes'**
   String get lema;
 
+  /// No description provided for @carregant.
+  ///
+  /// In ca, this message translates to:
+  /// **'Carregant'**
+  String get carregant;
+
   /// No description provided for @campNom.
   ///
   /// In ca, this message translates to:

@@ -28,6 +28,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get lema => 'La cartilla de salut digital per a les teves mascotes';
 
   @override
+  String get carregant => 'Carregant';
+
+  @override
   String get campNom => 'Nom';
 
   @override

@@ -8,6 +8,7 @@ import 'l10n/l10n.dart';
 import 'models/idioma.dart';
 import 'screens/inici_screen.dart';
 import 'screens/inici_sessio_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'services/mascota_service.dart';
 import 'services/registre_service.dart';
@@ -100,11 +101,30 @@ class PortaSessio extends StatefulWidget {
 
 class _PortaSessioState extends State<PortaSessio> {
   late final Stream<User?> _sessio;
+  bool _esperaMinima = true;
+  bool _precarregaFeta = false;
 
   @override
   void initState() {
     super.initState();
     _sessio = context.read<AuthService>().canvisSessio;
+  }
+
+  // Carrega el logo abans de comptar el temps del splash; si no, a la web
+  // es veia la targeta buida. precacheImage necessita el context complet,
+  // per això va aquí i no a initState.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precarregaFeta) return;
+    _precarregaFeta = true;
+    precacheImage(const AssetImage('assets/images/logo.png'), context).then((
+      _,
+    ) {
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        if (mounted) setState(() => _esperaMinima = false);
+      });
+    });
   }
 
   @override
@@ -113,10 +133,9 @@ class _PortaSessioState extends State<PortaSessio> {
       stream: _sessio,
       builder: (context, snapshot) {
         // Mentre Firebase comprova si hi ha sessió guardada
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+        if (_esperaMinima ||
+            snapshot.connectionState == ConnectionState.waiting) {
+          return const SplashScreen();
         }
         // Hi ha usuari → A02 Inici
         if (snapshot.hasData) {

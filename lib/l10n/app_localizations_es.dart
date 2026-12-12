@@ -28,6 +28,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lema => 'La cartilla de salud digital para tus mascotas';
 
   @override
+  String get carregant => 'Cargando';
+
+  @override
   String get campNom => 'Nombre';
 
   @override
